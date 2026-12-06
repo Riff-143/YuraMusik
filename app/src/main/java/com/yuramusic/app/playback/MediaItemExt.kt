@@ -48,7 +48,7 @@ fun MediaItem.toTrackOrNull(): Track? {
         album = extras?.getString(EXTRA_ALBUM) ?: meta.albumTitle?.toString(),
         albumId = extras?.getString(EXTRA_ALBUM_ID),
         artworkUrl = extras?.getString(EXTRA_ARTWORK),
-        previewUrl = uri?.toString(),
+        previewUrl = localConfiguration?.uri?.toString(),
         durationMs = extras?.getLong(EXTRA_DURATION)?.takeIf { it > 0L },
         trackNumber = extras?.getInt(EXTRA_TRACK_NUMBER)?.takeIf { it > 0 },
         genre = extras?.getString(EXTRA_GENRE),

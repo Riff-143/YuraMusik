@@ -29,12 +29,12 @@ class MusicApi {
 
     suspend fun searchSongs(query: String): List<Track> = withContext(Dispatchers.IO) {
         val url = "$BASE/search?term=${enc(query)}&media=music&entity=song&limit=25"
-        parseTracks(getJson(url))
+        parseTracks(JSONObject(getJson(url)))
     }
 
     suspend fun searchAlbums(query: String): List<Album> = withContext(Dispatchers.IO) {
         val url = "$BASE/search?term=${enc(query)}&media=music&entity=album&limit=25"
-        parseAlbums(getJson(url))
+        parseAlbums(JSONObject(getJson(url)))
     }
 
     suspend fun searchArtists(query: String): List<Artist> = withContext(Dispatchers.IO) {
@@ -58,7 +58,7 @@ class MusicApi {
         }
         if (ids.isEmpty()) return@withContext emptyList()
         val lookupUrl = "$BASE/lookup?id=${ids.joinToString(",")}&entity=song&limit=$limit"
-        parseTracks(getJson(lookupUrl))
+        parseTracks(JSONObject(getJson(lookupUrl)))
     }
 
     suspend fun albumDetail(collectionId: String): AlbumDetail = withContext(Dispatchers.IO) {
@@ -121,8 +121,8 @@ class MusicApi {
     private fun enc(value: String): String =
         URLEncoder.encode(value.trim(), Charsets.UTF_8.name())
 
-    private fun parseTracks(json: String): List<Track> {
-        val results = JSONObject(json).optJSONArray("results") ?: return emptyList()
+    private fun parseTracks(json: JSONObject): List<Track> {
+        val results = json.optJSONArray("results") ?: return emptyList()
         return buildList {
             for (i in 0 until results.length()) {
                 val obj = results.getJSONObject(i)
@@ -150,8 +150,8 @@ class MusicApi {
         )
     }
 
-    private fun parseAlbums(json: String): List<Album> {
-        val results = JSONObject(json).optJSONArray("results") ?: return emptyList()
+    private fun parseAlbums(json: JSONObject): List<Album> {
+        val results = json.optJSONArray("results") ?: return emptyList()
         return buildList {
             for (i in 0 until results.length()) {
                 val obj = results.getJSONObject(i)
